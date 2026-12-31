@@ -1,557 +1,563 @@
 
-const categories = [
-  { name: "Calculators", icon: "⌗", desc: "Calculate with ease" },
-  { name: "Text Tools", icon: "T", desc: "Manage your text" },
-  { name: "Converters", icon: "⇄", desc: "Convert different formats" },
-  { name: "Utilities", icon: "✦", desc: "Everyday useful tools" },
-  { name: "Student Tools", icon: "▤", desc: "Tools for learning" },
-  { name: "Image & PDF", icon: "▧", desc: "Work with your files" }
-];
+"use strict";
 
-const tools = [
-  { id:"calculator", name:"Basic Calculator", category:"Calculators", icon:"＋", desc:"Perform everyday mathematical calculations." },
-  { id:"percentage", name:"Percentage Calculator", category:"Calculators", icon:"％", desc:"Calculate percentages quickly and easily." },
-  { id:"age", name:"Age Calculator", category:"Calculators", icon:"◷", desc:"Calculate your exact age from date of birth." },
-  { id:"bmi", name:"BMI Calculator", category:"Calculators", icon:"⚖", desc:"Calculate your body mass index." },
-  { id:"gst", name:"GST Calculator", category:"Calculators", icon:"₹", desc:"Calculate GST amount and total price." },
-  { id:"tip", name:"Tip Calculator", category:"Calculators", icon:"₹", desc:"Calculate tips and split a bill." },
-  { id:"word", name:"Word Counter", category:"Text", icon:"Aa", desc:"Count words, characters and sentences." },
-  { id:"case", name:"Case Converter", category:"Text", icon:"Tt", desc:"Change text to uppercase or lowercase." },
-  { id:"json", name:"JSON Formatter", category:"Text", icon:"{}", desc:"Format and validate JSON data." },
-  { id:"password", name:"Password Generator", category:"Utilities", icon:"⚿", desc:"Generate a strong random password." },
-  { id:"clock", name:"Digital Clock", category:"Utilities", icon:"◷", desc:"See the current time and date." },
-  { id:"url", name:"URL Encoder / Decoder", category:"Converters", icon:"↗", desc:"Encode or decode URL text." },
-  { id:"length", name:"Length Converter", category:"Converters", icon:"↔", desc:"Convert metres, centimetres and kilometres." },
-  { id:"date", name:"Date Difference", category:"Calculators", icon:"▦", desc:"Find the number of days between dates." },
-  { id:"base64", name:"Base64 Converter", category:"Converters", icon:"B", desc:"Encode and decode Base64 text." },
-  { id:"qr", name:"QR Code Generator", category:"Utilities", icon:"▦", desc:"Create a QR code from your text or link." },
-  { id:"image", name:"Image Compressor", category:"Image & PDF", icon:"▧", desc:"Reduce image file size in your browser." },
-  { id:"resize", name:"Image Resizer", category:"Image & PDF", icon:"⤢", desc:"Resize an image to your required dimensions." },
-  { id:"student", name:"Percentage to Grade", category:"Student Tools", icon:"A+", desc:"Calculate a simple grade from percentage." },
-  { id:"discount", name:"Discount Calculator", category:"Calculators", icon:"％", desc:"Find the sale price after a discount." }
-];
+/* =====================================
+   ASMA TOOLS - MAIN JAVASCRIPT
+   ===================================== */
 
-const toolsGrid = document.getElementById("toolsGrid");
-const categoryGrid = document.getElementById("categoryGrid");
-const searchInput = document.getElementById("searchInput");
-const resultCount = document.getElementById("resultCount");
-const emptyState = document.getElementById("emptyState");
-const modal = document.getElementById("toolModal");
-const modalTitle = document.getElementById("modalTitle");
-const modalCategory = document.getElementById("modalCategory");
-const modalDescription = document.getElementById("modalDescription");
-const toolContent = document.getElementById("toolContent");
-const toolResult = document.getElementById("toolResult");
+document.addEventListener("DOMContentLoaded", () => {
 
-let currentFilter = "All";
-let activeTool = null;
-let clockInterval = null;
+  const tools = [
+    { id: "calculator", name: "Basic Calculator", category: "Calculators", desc: "Add, subtract, multiply and divide.", icon: "🧮" },
+    { id: "percentage", name: "Percentage Calculator", category: "Calculators", desc: "Calculate percentages easily.", icon: "%" },
+    { id: "age", name: "Age Calculator", category: "Calculators", desc: "Calculate your exact age.", icon: "🎂" },
+    { id: "bmi", name: "BMI Calculator", category: "Calculators", desc: "Check your body mass index.", icon: "⚖️" },
+    { id: "gst", name: "GST Calculator", category: "Calculators", desc: "Calculate GST amount and total.", icon: "₹" },
+    { id: "tip", name: "Tip Calculator", category: "Calculators", desc: "Calculate tip and bill split.", icon: "💰" },
+    { id: "word", name: "Word Counter", category: "Text Tools", desc: "Count words, characters and lines.", icon: "📝" },
+    { id: "case", name: "Case Converter", category: "Text Tools", desc: "Change text letter case.", icon: "🔠" },
+    { id: "json", name: "JSON Formatter", category: "Text Tools", desc: "Format and validate JSON text.", icon: "{ }" },
+    { id: "password", name: "Password Generator", category: "Utilities", desc: "Create a strong random password.", icon: "🔐" },
+    { id: "clock", name: "Digital Clock", category: "Utilities", desc: "See the current time and date.", icon: "🕒" },
+    { id: "url", name: "URL Encoder / Decoder", category: "Text Tools", desc: "Encode or decode URL text.", icon: "🔗" },
+    { id: "length", name: "Length Converter", category: "Converters", desc: "Convert common length units.", icon: "📏" },
+    { id: "date", name: "Date Difference", category: "Calculators", desc: "Find the days between two dates.", icon: "📅" },
+    { id: "base64", name: "Base64 Converter", category: "Converters", desc: "Encode and decode Base64 text.", icon: "🔄" },
+    { id: "qr", name: "QR Code Generator", category: "Utilities", desc: "Create a QR code from text or a link.", icon: "▦" },
+    { id: "compress", name: "Image Compressor", category: "Image & PDF", desc: "Reduce image file size.", icon: "🖼️" },
+    { id: "resize", name: "Image Resizer", category: "Image & PDF", desc: "Resize an image by dimensions.", icon: "📐" },
+    { id: "grade", name: "Percentage to Grade", category: "Student Tools", desc: "Convert marks percentage into a grade.", icon: "🎓" },
+    { id: "discount", name: "Discount Calculator", category: "Calculators", desc: "Calculate sale price after discount.", icon: "🏷️" }
+  ];
 
-document.getElementById("year").textContent = new Date().getFullYear();
+  const categories = [
+    "All Tools",
+    "Calculators",
+    "Text Tools",
+    "Converters",
+    "Utilities",
+    "Student Tools",
+    "Image & PDF"
+  ];
 
-function renderCategories() {
-  categoryGrid.innerHTML = categories.map(category => `
-    <button class="category-card" data-category="${category.name}">
-      <span class="category-icon">${category.icon}</span>
-      <span><strong>${category.name}</strong><small>${category.desc}</small></span>
-    </button>
-  `).join("");
-}
+  const toolsGrid = document.getElementById("toolsGrid");
+  const categoryGrid = document.getElementById("categoryGrid");
+  const searchInput = document.getElementById("searchInput");
+  const resultCount = document.getElementById("resultCount");
+  const filterRow = document.querySelector(".filter-row");
 
-function renderTools() {
-  const query = searchInput.value.trim().toLowerCase();
+  let activeCategory = "All Tools";
 
-  const filtered = tools.filter(tool => {
-    const matchesCategory =
-      currentFilter === "All" ||
-      tool.category === currentFilter;
-
-    const matchesSearch =
-      tool.name.toLowerCase().includes(query) ||
-      tool.desc.toLowerCase().includes(query) ||
-      tool.category.toLowerCase().includes(query);
-
-    return matchesCategory && matchesSearch;
-  });
-
-  toolsGrid.innerHTML = filtered.map(tool => `
-    <button class="tool-card" data-tool="${tool.id}">
-      <span class="tool-icon">${tool.icon}</span>
-      <h3>${tool.name}</h3>
-      <p>${tool.desc}</p>
-      <span class="tool-open">Open tool ↗</span>
-    </button>
-  `).join("");
-
-  resultCount.textContent = `${filtered.length} tools`;
-  emptyState.hidden = filtered.length !== 0;
-}
-
-function filterTools(category) {
-  currentFilter = category;
-
-  document.querySelectorAll(".filter").forEach(button => {
-    button.classList.toggle("active", button.dataset.filter === category);
-  });
-
-  renderTools();
-}
-
-function field(label, name, type = "text", placeholder = "", value = "") {
-  return `
-    <label>${label}
-      <input name="${name}" type="${type}"
-        placeholder="${placeholder}" value="${value}" required>
-    </label>
-  `;
-}
-
-function textarea(label, name, placeholder = "") {
-  return `
-    <label>${label}
-      <textarea name="${name}" placeholder="${placeholder}" required></textarea>
-    </label>
-  `;
-}
-
-function selectField(label, name, options) {
-  return `
-    <label>${label}
-      <select name="${name}">
-        ${options.map(option =>
-          `<option value="${option[0]}">${option[1]}</option>`
-        ).join("")}
-      </select>
-    </label>
-  `;
-}
-
-function formHTML(content, buttonText = "Calculate") {
-  return `<form class="tool-form">${content}
-    <button class="action-button" type="submit">${buttonText}</button>
-  </form>`;
-}
-
-function openTool(id) {
-  const tool = tools.find(item => item.id === id);
-  if (!tool) return;
-
-  activeTool = tool;
-  clearInterval(clockInterval);
-
-  modalTitle.textContent = tool.name;
-  modalCategory.textContent = tool.category;
-  modalDescription.textContent = tool.desc;
-  toolResult.textContent = "";
-
-  const forms = {
-    calculator: formHTML(
-      field("First number", "a", "number", "Enter first number") +
-      field("Second number", "b", "number", "Enter second number") +
-      selectField("Operation", "op", [
-        ["+", "Addition (+)"], ["-", "Subtraction (-)"],
-        ["*", "Multiplication (×)"], ["/", "Division (÷)"]
-      ])
-    ),
-
-    percentage: formHTML(
-      field("Percentage (%)", "a", "number", "Example: 20") +
-      field("Number", "b", "number", "Example: 500")
-    ),
-
-    age: formHTML(field("Date of birth", "dob", "date")),
-
-    bmi: formHTML(
-      field("Weight (kg)", "weight", "number", "Example: 65") +
-      field("Height (cm)", "height", "number", "Example: 170")
-    ),
-
-    gst: formHTML(
-      field("Amount (₹)", "amount", "number", "Enter amount") +
-      field("GST rate (%)", "rate", "number", "Example: 18", "18")
-    ),
-
-    tip: formHTML(
-      field("Bill amount (₹)", "bill", "number", "Enter bill") +
-      field("Tip percentage (%)", "tip", "number", "Example: 10", "10") +
-      field("Number of people", "people", "number", "Example: 2", "1")
-    ),
-
-    word: formHTML(textarea("Enter your text", "text", "Type or paste your text here..."), "Count text"),
-
-    case: formHTML(
-      textarea("Enter your text", "text", "Type your text here...") +
-      selectField("Choose format", "mode", [
-        ["upper", "UPPERCASE"], ["lower", "lowercase"],
-        ["title", "Title Case"], ["sentence", "Sentence case"]
-      ]),
-      "Convert text"
-    ),
-
-    json: formHTML(textarea("Paste JSON", "text", '{"name":"Asma"}'), "Format JSON"),
-
-    password: formHTML(
-      field("Password length", "length", "number", "12", "16") +
-      `<label><input type="checkbox" name="numbers" checked> Include numbers</label>
-       <label><input type="checkbox" name="symbols" checked> Include symbols</label>`,
-      "Generate password"
-    ),
-
-    clock: `<div class="tool-result" id="clockDisplay"></div>`,
-
-    url: formHTML(
-      textarea("Enter text or URL", "text", "Paste your text here...") +
-      selectField("Action", "mode", [["encode", "Encode URL"], ["decode", "Decode URL"]]),
-      "Convert"
-    ),
-
-    length: formHTML(
-      field("Value", "value", "number", "Enter value") +
-      selectField("From", "from", [
-        ["m", "Metres"], ["cm", "Centimetres"], ["km", "Kilometres"],
-        ["ft", "Feet"], ["in", "Inches"]
-      ]) +
-      selectField("To", "to", [
-        ["m", "Metres"], ["cm", "Centimetres"], ["km", "Kilometres"],
-        ["ft", "Feet"], ["in", "Inches"]
-      ])
-    ),
-
-    date: formHTML(
-      field("Start date", "start", "date") +
-      field("End date", "end", "date")
-    ),
-
-    base64: formHTML(
-      textarea("Enter text", "text", "Type or paste text...") +
-      selectField("Action", "mode", [["encode", "Encode"], ["decode", "Decode"]]),
-      "Convert"
-    ),
-
-    qr: formHTML(
-      field("Text or website URL", "text", "text", "https://example.com"),
-      "Create QR Code"
-    ),
-
-    image: formHTML(
-      `<label>Select image
-        <input name="file" type="file" accept="image/*" required>
-      </label>` +
-      field("Image quality (10–100)", "quality", "number", "80", "80"),
-      "Compress image"
-    ),
-
-    resize: formHTML(
-      `<label>Select image
-        <input name="file" type="file" accept="image/*" required>
-      </label>` +
-      field("Width (pixels)", "width", "number", "800") +
-      field("Height (pixels)", "height", "number", "600"),
-      "Resize image"
-    ),
-
-    student: formHTML(
-      field("Marks obtained", "marks", "number", "Example: 420") +
-      field("Total marks", "total", "number", "Example: 500")
-    ),
-
-    discount: formHTML(
-      field("Original price (₹)", "price", "number", "Example: 1000") +
-      field("Discount (%)", "discount", "number", "Example: 20")
-    )
-  };
-
-  toolContent.innerHTML = forms[id] || "This tool is not available yet.";
-
-  modal.hidden = false;
-  document.body.style.overflow = "hidden";
-
-  if (id === "clock") {
-    updateClock();
-    clockInterval = setInterval(updateClock, 1000);
+  if (!toolsGrid) {
+    console.error("ASMA TOOLS: toolsGrid element not found.");
+    return;
   }
-}
 
-function updateClock() {
-  const display = document.getElementById("clockDisplay");
-  if (!display) return;
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
 
-  const now = new Date();
-  display.innerHTML = `
-    <strong style="font-size:30px">${now.toLocaleTimeString()}</strong>
-    <br>${now.toLocaleDateString(undefined, {
-      weekday: "long", year: "numeric", month: "long", day: "numeric"
-    })}
-  `;
-}
+  function renderCategories() {
+    if (categoryGrid) {
+      categoryGrid.innerHTML = categories
+        .filter(category => category !== "All Tools")
+        .map(category => `
+          <button class="category-card" type="button"
+            data-category="${escapeHTML(category)}">
+            <span>${escapeHTML(category)}</span>
+            <small>${tools.filter(t => t.category === category).length} tools</small>
+          </button>
+        `).join("");
+    }
 
-function closeTool() {
-  modal.hidden = true;
-  document.body.style.overflow = "";
-  clearInterval(clockInterval);
-  activeTool = null;
-}
+    if (filterRow) {
+      filterRow.innerHTML = categories.map(category => `
+        <button type="button"
+          class="filter-btn ${category === activeCategory ? "active" : ""}"
+          data-category="${escapeHTML(category)}">
+          ${escapeHTML(category)}
+        </button>
+      `).join("");
+    }
+  }
 
-function showResult(message, value = "") {
-  toolResult.textContent = message;
+  function renderTools() {
+    const search = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-  if (value !== "") {
-    const actions = document.createElement("div");
-    actions.className = "result-actions";
+    const filtered = tools.filter(tool => {
+      const categoryMatch =
+        activeCategory === "All Tools" || tool.category === activeCategory;
 
-    const copyButton = document.createElement("button");
-    copyButton.textContent = "Copy result";
-    copyButton.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(String(value));
-        copyButton.textContent = "Copied!";
-      } catch {
-        copyButton.textContent = "Copy not supported";
-      }
+      const searchMatch =
+        tool.name.toLowerCase().includes(search) ||
+        tool.desc.toLowerCase().includes(search) ||
+        tool.category.toLowerCase().includes(search);
+
+      return categoryMatch && searchMatch;
     });
 
-    actions.appendChild(copyButton);
-    toolResult.appendChild(actions);
-  }
-}
+    toolsGrid.innerHTML = filtered.length
+      ? filtered.map(tool => `
+        <article class="tool-card">
+          <div class="tool-icon">${tool.icon}</div>
+          <h3>${escapeHTML(tool.name)}</h3>
+          <p>${escapeHTML(tool.desc)}</p>
+          <span class="tool-category">${escapeHTML(tool.category)}</span>
+          <button class="use-tool-btn" type="button"
+            data-tool="${tool.id}">Use Tool →</button>
+        </article>
+      `).join("")
+      : `<p class="no-results">No tools found. Try another search.</p>`;
 
-function number(data, name) {
-  const value = Number(data.get(name));
-  if (!Number.isFinite(value)) throw new Error("Please enter valid numbers.");
-  return value;
-}
+    if (resultCount) {
+      resultCount.textContent = `${filtered.length} tools available`;
+    }
 
-function calculateAge(dateString) {
-  const birth = new Date(dateString + "T00:00:00");
-  const today = new Date();
-
-  if (Number.isNaN(birth.getTime()) || birth > today) {
-    throw new Error("Please enter a valid date of birth.");
-  }
-
-  let years = today.getFullYear() - birth.getFullYear();
-  let months = today.getMonth() - birth.getMonth();
-  let days = today.getDate() - birth.getDate();
-
-  if (days < 0) {
-    months--;
-    const previousMonth = new Date(today.getFullYear(), today.getMonth(), 0);
-    days += previousMonth.getDate();
+    if (filterRow) {
+      filterRow.querySelectorAll(".filter-btn").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.category === activeCategory
+        );
+      });
+    }
   }
 
-  if (months < 0) {
-    years--;
-    months += 12;
+  /* Create tool window */
+
+  const modal = document.createElement("div");
+  modal.className = "asma-tool-modal";
+  modal.innerHTML = `
+    <div class="asma-modal-box">
+      <div class="asma-modal-header">
+        <h2 id="asmaModalTitle">ASMA TOOLS</h2>
+        <button type="button" id="asmaModalClose" aria-label="Close">✕</button>
+      </div>
+      <div id="asmaToolContent"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const modalTitle = modal.querySelector("#asmaModalTitle");
+  const toolContent = modal.querySelector("#asmaToolContent");
+
+  const modalStyle = document.createElement("style");
+  modalStyle.textContent = `
+    .asma-tool-modal {
+      display:none; position:fixed; inset:0; z-index:99999;
+      background:rgba(0,0,0,.72); padding:18px;
+      align-items:center; justify-content:center;
+    }
+    .asma-tool-modal.show { display:flex; }
+    .asma-modal-box {
+      background:#fff; color:#222; width:100%; max-width:520px;
+      max-height:90vh; overflow:auto; border-radius:16px;
+      padding:22px; box-shadow:0 10px 40px rgba(0,0,0,.25);
+    }
+    .asma-modal-header {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; margin-bottom:20px;
+    }
+    .asma-modal-header h2 { margin:0; font-size:21px; }
+    #asmaModalClose {
+      border:0; background:#eee; border-radius:50%;
+      width:36px; height:36px; font-size:18px; cursor:pointer;
+    }
+    .asma-tool-form { display:grid; gap:13px; }
+    .asma-tool-form label { display:grid; gap:6px; font-weight:600; }
+    .asma-tool-form input, .asma-tool-form textarea,
+    .asma-tool-form select {
+      width:100%; box-sizing:border-box; padding:11px;
+      border:1px solid #ccc; border-radius:8px; font-size:15px;
+    }
+    .asma-tool-form textarea { min-height:110px; resize:vertical; }
+    .asma-tool-form button, .asma-action-btn {
+      border:0; border-radius:8px; padding:12px 16px;
+      background:#1769e0; color:#fff; cursor:pointer;
+      font-weight:600; font-size:15px;
+    }
+    .asma-result {
+      margin-top:15px; padding:13px; border-radius:8px;
+      background:#f1f5fb; color:#17233b; overflow-wrap:anywhere;
+      white-space:pre-wrap;
+    }
+    .asma-result:empty { display:none; }
+    .asma-clock { font-size:30px; font-weight:700; text-align:center; padding:20px; }
+    .asma-muted { color:#666; font-size:13px; }
+  `;
+  document.head.appendChild(modalStyle);
+
+  function closeTool() {
+    modal.classList.remove("show");
+    toolContent.innerHTML = "";
   }
 
-  return `${years} years, ${months} months and ${days} days`;
-}
+  modal.querySelector("#asmaModalClose").addEventListener("click", closeTool);
 
-function titleCase(text) {
-  return text.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
-}
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeTool();
+  });
 
-async function processTool(data) {
-  const id = activeTool.id;
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeTool();
+  });
 
-  try {
-    if (id === "calculator") {
-      const a = number(data, "a");
-      const b = number(data, "b");
-      const op = data.get("op");
-      if (op === "/" && b === 0) throw new Error("Cannot divide by zero.");
-      const result = { "+":a+b, "-":a-b, "*":a*b, "/":a/b }[op];
-      showResult(`Result: ${result}`, result);
-    }
-
-    else if (id === "percentage") {
-      const result = number(data, "a") / 100 * number(data, "b");
-      showResult(`Result: ${result}`, result);
-    }
-
-    else if (id === "age") {
-      const result = calculateAge(data.get("dob"));
-      showResult(`Your age is ${result}`, result);
-    }
-
-    else if (id === "bmi") {
-      const weight = number(data, "weight");
-      const height = number(data, "height") / 100;
-      if (weight <= 0 || height <= 0) throw new Error("Enter positive values.");
-      const bmi = weight / (height * height);
-      let status = bmi < 18.5 ? "Underweight" :
-        bmi < 25 ? "Normal weight" :
-        bmi < 30 ? "Overweight" : "Obesity";
-      showResult(`Your BMI: ${bmi.toFixed(1)} — ${status}`, bmi.toFixed(1));
-    }
-
-    else if (id === "gst") {
-      const amount = number(data, "amount");
-      const rate = number(data, "rate");
-      const gst = amount * rate / 100;
-      const total = amount + gst;
-      showResult(`GST: ₹${gst.toFixed(2)} | Total: ₹${total.toFixed(2)}`, total.toFixed(2));
-    }
-
-    else if (id === "tip") {
-      const bill = number(data, "bill");
-      const tip = number(data, "tip");
-      const people = number(data, "people");
-      if (people <= 0) throw new Error("People must be at least 1.");
-      const total = bill + bill * tip / 100;
-      showResult(`Total: ₹${total.toFixed(2)} | Each person: ₹${(total/people).toFixed(2)}`, (total/people).toFixed(2));
-    }
-
-    else if (id === "word") {
-      const text = data.get("text");
-      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-      const characters = text.length;
-      const noSpaces = text.replace(/\s/g, "").length;
-      const sentences = text.split(/[.!?]+/).filter(s => s.trim()).length;
-      showResult(`Words: ${words} | Characters: ${characters} | Without spaces: ${noSpaces} | Sentences: ${sentences}`);
-    }
-
-    else if (id === "case") {
-      const text = data.get("text");
-      const mode = data.get("mode");
-      let result = text;
-      if (mode === "upper") result = text.toUpperCase();
-      if (mode === "lower") result = text.toLowerCase();
-      if (mode === "title") result = titleCase(text);
-      if (mode === "sentence") result = text.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase());
-      showResult(result, result);
-    }
-
-    else if (id === "json") {
-      const result = JSON.stringify(JSON.parse(data.get("text")), null, 2);
-      showResult(result, result);
-    }
-
-    else if (id === "password") {
-      const length = number(data, "length");
-      if (!Number.isInteger(length) || length < 4 || length > 128) {
-        throw new Error("Password length must be between 4 and 128.");
-      }
-      let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-      if (data.get("numbers")) chars += "0123456789";
-      if (data.get("symbols")) chars += "!@#$%^&*()-_=+";
-      const random = new Uint32Array(length);
-      crypto.getRandomValues(random);
-      const result = Array.from(random, n => chars[n % chars.length]).join("");
-      showResult(result, result);
-    }
-
-    else if (id === "url") {
-      const text = data.get("text");
-      const result = data.get("mode") === "encode"
-        ? encodeURIComponent(text) : decodeURIComponent(text);
-      showResult(result, result);
-    }
-
-    else if (id === "length") {
-      const factors = { m:1, cm:.01, km:1000, ft:.3048, in:.0254 };
-      const value = number(data, "value");
-      const result = value * factors[data.get("from")] / factors[data.get("to")];
-      showResult(`Result: ${result.toFixed(6)} ${data.get("to")}`, result);
-    }
-
-    else if (id === "date") {
-      const start = new Date(data.get("start") + "T00:00:00");
-      const end = new Date(data.get("end") + "T00:00:00");
-      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-        throw new Error("Please select both dates.");
-      }
-      const days = Math.abs(Math.round((end - start) / 86400000));
-      showResult(`Difference: ${days} days`, days);
-    }
-
-    else if (id === "base64") {
-      const text = data.get("text");
-      const result = data.get("mode") === "encode"
-        ? btoa(unescape(encodeURIComponent(text)))
-        : decodeURIComponent(escape(atob(text.trim())));
-      showResult(result, result);
-    }
-
-    else if (id === "qr") {
-      const text = data.get("text").trim();
-      if (!text) throw new Error("Enter some text or a URL.");
-      const image = document.createElement("img");
-      image.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(text);
-      image.alt = "Generated QR Code";
-      image.style.display = "block";
-      image.style.width = "220px";
-      image.style.maxWidth = "100%";
-      image.style.margin = "10px auto";
-      image.style.borderRadius = "8px";
-      toolResult.replaceChildren(image);
-      const note = document.createElement("p");
-      note.textContent = "QR code generated. Internet connection is required for this service.";
-      toolResult.appendChild(note);
-    }
-
-    else if (id === "image" || id === "resize") {
-      await processImage(data, id);
-    }
-
-    else if (id === "student") {
-      const marks = number(data, "marks");
-      const total = number(data, "total");
-      if (total <= 0 || marks < 0 || marks > total) throw new Error("Check the marks entered.");
-      const percent = marks / total * 100;
-      const grade = percent >= 90 ? "A+" : percent >= 80 ? "A" :
-        percent >= 70 ? "B" : percent >= 60 ? "C" :
-        percent >= 40 ? "D" : "Needs improvement";
-      showResult(`Percentage: ${percent.toFixed(2)}% | Grade: ${grade}`);
-    }
-
-    else if (id === "discount") {
-      const price = number(data, "price");
-      const discount = number(data, "discount");
-      if (price < 0 || discount < 0 || discount > 100) throw new Error("Enter a valid price and discount.");
-      const saved = price * discount / 100;
-      const finalPrice = price - saved;
-      showResult(`You save: ₹${saved.toFixed(2)} | Final price: ₹${finalPrice.toFixed(2)}`, finalPrice.toFixed(2));
-    }
-
-  } catch (error) {
-    showResult("Error: " + error.message);
-  }
-}
-
-async function processImage(data, mode) {
-  const file = data.get("file");
-  if (!file || !file.type.startsWith("image/")) {
-    throw new Error("Please select a valid image.");
+  function inputField(label, name, type = "number", placeholder = "") {
+    return `
+      <label>${label}
+        <input name="${name}" type="${type}"
+          placeholder="${placeholder}" ${type === "number" ? 'step="any"' : ""} required>
+      </label>`;
   }
 
-  const image = new Image();
-  const objectUrl = URL.createObjectURL(file);
+  function textArea(label, name, placeholder = "") {
+    return `
+      <label>${label}
+        <textarea name="${name}" placeholder="${placeholder}" required></textarea>
+      </label>`;
+  }
 
-  try {
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = reject;
-      image.src = objectUrl;
-    });
+  function selectField(label, name, options) {
+    return `
+      <label>${label}
+        <select name="${name}">
+          ${options.map(option =>
+            `<option value="${option[0]}">${option[1]}</option>`
+          ).join("")}
+        </select>
+      </label>`;
+  }
 
-    let width = image.naturalWidth;
-    let height = image.naturalHeight;
+  function showForm(title, fields, buttonText = "Calculate") {
+    modalTitle.textContent = title;
+    toolContent.innerHTML = `
+      <form class="asma-tool-form" id="asmaForm">
+        ${fields}
+        <button type="submit">${buttonText}</button>
+      </form>
+      <div class="asma-result" id="asmaResult"></div>
+    `;
+  }
 
-    if (mode === "resize") {
-      width = number(data, "width");
-      height = number(data, "height");
-      if (width < 1 || height < 1 || width > 6000 || height > 6000) {
-        throw new Error("Dimensions must be between 1 and 6000 pixels.");
-      }
+  function showResult(message) {
+    const result = document.getElementById("asmaResult");
+    if (result) result.textContent = message;
+  }
+
+  function number(data, name) {
+    return Number(data.get(name));
+  }
+
+  function openTool(id) {
+    const tool = tools.find(item => item.id === id);
+    if (!tool) return;
+
+    modal.classList.add("show");
+
+    switch (id) {
+      case "calculator":
+        showForm(tool.name,
+          inputField("First number", "a") +
+          selectField("Operation", "op", [
+            ["+", "Addition (+)"],
+            ["-", "Subtraction (-)"],
+            ["*", "Multiplication (×)"],
+            ["/", "Division (÷)"]
+          ]) +
+          inputField("Second number", "b")
+        );
+        break;
+
+      case "percentage":
+        showForm(tool.name,
+          inputField("Number", "a") +
+          inputField("Percentage (%)", "b")
+        );
+        break;
+
+      case "age":
+        showForm(tool.name,
+          `<label>Date of birth
+            <input type="date" name="dob" required max="${new Date().toISOString().slice(0,10)}">
+          </label>`
+        );
+        break;
+
+      case "bmi":
+        showForm(tool.name,
+          inputField("Weight (kg)", "weight") +
+          inputField("Height (cm)", "height")
+        );
+        break;
+
+      case "gst":
+        showForm(tool.name,
+          inputField("Amount (₹)", "amount") +
+          inputField("GST rate (%)", "rate")
+        );
+        break;
+
+      case "tip":
+        showForm(tool.name,
+          inputField("Bill amount (₹)", "bill") +
+          inputField("Tip percentage (%)", "tip") +
+          inputField("Number of people", "people")
+        );
+        break;
+
+      case "word":
+        showForm(tool.name, textArea("Enter your text", "text", "Write or paste text here..."));
+        break;
+
+      case "case":
+        showForm(tool.name,
+          textArea("Enter your text", "text") +
+          selectField("Choose case", "mode", [
+            ["upper", "UPPERCASE"],
+            ["lower", "lowercase"],
+            ["title", "Title Case"],
+            ["sentence", "Sentence case"]
+          ])
+        );
+        break;
+
+      case "json":
+        showForm(tool.name, textArea("Paste JSON", "text", '{"name":"Asma"}'), "Format JSON");
+        break;
+
+      case "password":
+        showForm(tool.name,
+          inputField("Password length (4–64)", "length") +
+          `<label><input type="checkbox" name="upper" checked> Include uppercase letters</label>
+           <label><input type="checkbox" name="numbers" checked> Include numbers</label>
+           <label><input type="checkbox" name="symbols" checked> Include symbols</label>`,
+          "Generate Password"
+        );
+        break;
+
+      case "clock":
+        modalTitle.textContent = tool.name;
+        toolContent.innerHTML = `
+          <div class="asma-clock" id="asmaClock"></div>
+          <p class="asma-muted" style="text-align:center">Your device's local time</p>
+        `;
+        const updateClock = () => {
+          const clock = document.getElementById("asmaClock");
+          if (clock && modal.classList.contains("show")) {
+            clock.textContent = new Date().toLocaleString();
+          }
+        };
+        updateClock();
+        const clockTimer = setInterval(() => {
+          if (!modal.classList.contains("show")) {
+            clearInterval(clockTimer);
+          } else {
+            updateClock();
+          }
+        }, 1000);
+        break;
+
+      case "url":
+        showForm(tool.name,
+          textArea("Enter text or URL", "text") +
+          selectField("Action", "mode", [
+            ["encode", "Encode"],
+            ["decode", "Decode"]
+          ])
+        );
+        break;
+
+      case "length":
+        showForm(tool.name,
+          inputField("Value", "value") +
+          selectField("From", "from", [
+            ["m", "Meters"], ["km", "Kilometers"],
+            ["cm", "Centimeters"], ["mm", "Millimeters"],
+            ["mi", "Miles"], ["ft", "Feet"], ["in", "Inches"]
+          ]) +
+          selectField("To", "to", [
+            ["m", "Meters"], ["km", "Kilometers"],
+            ["cm", "Centimeters"], ["mm", "Millimeters"],
+            ["mi", "Miles"], ["ft", "Feet"], ["in", "Inches"]
+          ])
+        );
+        break;
+
+      case "date":
+        showForm(tool.name,
+          `<label>Start date<input type="date" name="start" required></label>
+           <label>End date<input type="date" name="end" required></label>`
+        );
+        break;
+
+      case "base64":
+        showForm(tool.name,
+          textArea("Enter text", "text") +
+          selectField("Action", "mode", [
+            ["encode", "Encode"],
+            ["decode", "Decode"]
+          ])
+        );
+        break;
+
+      case "qr":
+        showForm(tool.name,
+          `<label>Text or website URL
+            <input type="text" name="text" placeholder="https://example.com" required>
+          </label>`,
+          "Generate QR Code"
+        );
+        break;
+
+      case "compress":
+        showForm(tool.name,
+          `<label>Select image<input type="file" name="image" accept="image/*" required></label>
+           ${inputField("Quality (1–100)", "quality")}`,
+          "Compress Image"
+        );
+        break;
+
+      case "resize":
+        showForm(tool.name,
+          `<label>Select image<input type="file" name="image" accept="image/*" required></label>
+           ${inputField("Width in pixels", "width")}
+           ${inputField("Height in pixels", "height")}
+           <label><input type="checkbox" name="keep" checked> Keep aspect ratio</label>`,
+          "Resize Image"
+        );
+        break;
+
+      case "grade":
+        showForm(tool.name,
+          inputField("Obtained marks", "marks") +
+          inputField("Total marks", "total")
+        );
+        break;
+
+      case "discount":
+        showForm(tool.name,
+          inputField("Original price (₹)", "price") +
+          inputField("Discount (%)", "discount")
+        );
+        break;
     }
+  }
 
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
+  /* Tool calculations */
 
-    const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0, width, height);
+  toolContent.addEventListener("submit", async event => {
+    if (event.target.id !== "asmaForm") return;
+    event.preventDefault();
 
-    const quality = mode === "image"
-      ? Math.min
+    const data = new FormData(event.target);
+    const id = tools.find(tool => tool.name === modalTitle.textContent)?.id;
+
+    try {
+      switch (id) {
+        case "calculator": {
+          const a = number(data, "a");
+          const b = number(data, "b");
+          const op = data.get("op");
+          if (op === "/" && b === 0) throw new Error("Cannot divide by zero.");
+          const answer = { "+": a + b, "-": a - b, "*": a * b, "/": a / b }[op];
+          showResult(`Answer: ${answer}`);
+          break;
+        }
+
+        case "percentage": {
+          const a = number(data, "a");
+          const b = number(data, "b");
+          showResult(`${b}% of ${a} = ${(a * b / 100).toFixed(2)}`);
+          break;
+        }
+
+        case "age": {
+          const dob = new Date(data.get("dob") + "T00:00:00");
+          const today = new Date();
+          if (Number.isNaN(dob.getTime()) || dob > today) throw new Error("Enter a valid date of birth.");
+          let years = today.getFullYear() - dob.getFullYear();
+          let months = today.getMonth() - dob.getMonth();
+          let days = today.getDate() - dob.getDate();
+          if (days < 0) {
+            months--;
+            days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+          }
+          if (months < 0) {
+            years--;
+            months += 12;
+          }
+          showResult(`Your age is ${years} years, ${months} months and ${days} days.`);
+          break;
+        }
+
+        case "bmi": {
+          const weight = number(data, "weight");
+          const height = number(data, "height") / 100;
+          if (weight <= 0 || height <= 0) throw new Error("Enter valid positive values.");
+          const bmi = weight / (height * height);
+          const status = bmi < 18.5 ? "Underweight" :
+            bmi < 25 ? "Normal weight" :
+            bmi < 30 ? "Overweight" : "Obesity";
+          showResult(`Your BMI: ${bmi.toFixed(2)}\nCategory: ${status}`);
+          break;
+        }
+
+        case "gst": {
+          const amount = number(data, "amount");
+          const rate = number(data, "rate");
+          const gst = amount * rate / 100;
+          showResult(`GST amount: ₹${gst.toFixed(2)}\nTotal amount: ₹${(amount + gst).toFixed(2)}`);
+          break;
+        }
+
+        case "tip": {
+          const bill = number(data, "bill");
+          const tip = number(data, "tip");
+          const people = number(data, "people");
+          if (people < 1) throw new Error("Number of people must be at least 1.");
+          const tipAmount = bill * tip / 100;
+          showResult(`Tip: ₹${tipAmount.toFixed(2)}\nTotal: ₹${(bill + tipAmount).toFixed(2)}\nEach person pays: ₹${((bill + tipAmount) / people).toFixed(2)}`);
+          break;
+        }
+
+        case "word": {
+          const text = data.get("text");
+          const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+          const lines = text ? text.split(/\r\n|\r|\n/).length : 0;
+          showResult(`Words: ${words}\nCharacters: ${text.length}\nCharacters without spaces: ${text.replace(/\s/g, "").length}\nLines: ${lines}`);
+          break;
+        }
+
+        case "case": {
+          const text = data.get("text");
+          const mode = data.get("mode");
+          let output = text;
+          if (mode === "upper") output = text.toUpperCase();
+          if (mode === "lower") output = text.toLowerCase();
+          if (mode === "title") output = text.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+          if (mode === "sentence") output = text.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, c => c.toUpperCase());
+          showResult(output);
+          break;
+        }
+
+        case "json": {
+          const parsed = JSON.parse(data.get("text"));
+          showResult(JSON.stringify(parsed, null, 2));
+          break;
+        }
+
+        case "password": {
+          const length = number(data, "length");
+          if (!Number.isInteger(length) || length < 4 || length > 64) throw new Error("Length must be between 4 and 64.");
+          let chars = "abcdefghijklmnopqrstuvwxyz";
+          if (data.has("upper")) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+          if (data.has("numbers")) chars += "0123456789";
+          if (data.has("symbols")) chars += "!@#$%^&*()-_=+";
+          const random = new Uint32Array(length);
+        
